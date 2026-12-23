@@ -369,11 +369,10 @@ class Camera(QtWidgets.QMainWindow):
         if screen_angle is None:        # no KScreen: guess from the window shape
             screen_angle = 90 if self.width() > self.height() else 0
         rotation = self.cam.properties.get(lc.properties.Rotation, 0)
-        # libcamera's Rotation: degrees to turn the picture (clockwise) for
-        # an upright view in the device's natural (portrait) orientation;
-        # the screen turned by screen_angle with the tablet.
-        sign = 1 if self.view.mirror else -1
-        self.view.angle = (rotation + sign * screen_angle) % 360
+        # libcamera's Rotation (V4L2_CID_CAMERA_SENSOR_ROTATION) is the
+        # counter-clockwise mounting angle, so (-rotation) is clockwise to make
+        # the picture upright in portrait; the screen turned by screen_angle CW.
+        self.view.angle = (-rotation - screen_angle) % 360
         self.view.update()
 
     # ---- camera session
