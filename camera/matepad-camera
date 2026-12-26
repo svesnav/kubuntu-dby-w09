@@ -440,7 +440,10 @@ class Camera(QtWidgets.QMainWindow):
             if req.status != lc.Request.Status.Complete or not self.cam:
                 continue
             buf = next(iter(req.buffers.values()))
-            plane = self.maps[buf].plane
+            m = self.maps.get(buf)
+            if m is None:
+                continue
+            plane = m.plane
             w, h = self.size
             data = bytes(plane[:self.stride * h])
             img = QtGui.QImage(data, w, h, self.stride, self.qformat)
